@@ -55,14 +55,14 @@ html, body { margin: 0; height: 100%; background: #1c1a4b; overflow: hidden; ove
   // Unity 6000.7.1 stops at the first finger touch in browsers that can pause code half-way (Chrome 137 and newer). This game never needs that, so every browser uses the older way, like iPhones do.
   try { delete WebAssembly.promising; delete WebAssembly.Suspending; } catch (e) {}
   // the big files are packed; the browser unpacks them while they arrive
-  var real = window.fetch.bind(window), sizes = {}, got = 0, all = 0; var pack = {"Web.data": 9554241, "Web.wasm": 12733537}; Object.keys(pack).forEach(function (k) { all += pack[k]; });
+  var real = window.fetch.bind(window), sizes = {}, got = 0, all = 0; var pack = {"Web.data": 9556272, "Web.wasm": 12753608}; Object.keys(pack).forEach(function (k) { all += pack[k]; });
   window.fetch = function (what, how) {
     var url = typeof what === "string" ? what : what.url, name = url.split("?")[0].split("/").pop(); if (!(name in pack)) return real(what, how);
-    return real(url.split("?")[0] + ".z?v=c5c0b6c030").then(function (r) { if (!r.ok) throw new Error("missing " + name); var count = new TransformStream({ transform: function (c, o) { got += c.byteLength; bar(Math.min(.97, got / all)); o.enqueue(c); } }); return new Response(r.body.pipeThrough(count).pipeThrough(new DecompressionStream("gzip")), { status: 200, headers: { "Content-Type": /wasm$/.test(name) ? "application/wasm" : "application/octet-stream" } }); });
+    return real(url.split("?")[0] + ".z?v=6e18bd59af").then(function (r) { if (!r.ok) throw new Error("missing " + name); var count = new TransformStream({ transform: function (c, o) { got += c.byteLength; bar(Math.min(.97, got / all)); o.enqueue(c); } }); return new Response(r.body.pipeThrough(count).pipeThrough(new DecompressionStream("gzip")), { status: 200, headers: { "Content-Type": /wasm$/.test(name) ? "application/wasm" : "application/octet-stream" } }); });
   };
-  var s = document.createElement("script"); s.src = "Build/Web.loader.js?v=c5c0b6c030"; s.onerror = function () { stop("The game could not be fetched. Check the connection and reload."); };
+  var s = document.createElement("script"); s.src = "Build/Web.loader.js?v=6e18bd59af"; s.onerror = function () { stop("The game could not be fetched. Check the connection and reload."); };
   s.onload = function () {
-    createUnityInstance(canvas, { arguments: [], dataUrl: "Build/Web.data", frameworkUrl: "Build/Web.framework.js?v=c5c0b6c030", codeUrl: "Build/Web.wasm", streamingAssetsUrl: "StreamingAssets", companyName: "PinFort", productName: "BallsVsPins", productVersion: "0.1.0", devicePixelRatio: ratio(), matchWebGLToCanvasSize: true, showBanner: function (m, t) { if (t === "error") stop("Something broke: " + String(m).slice(0, 160)); } }, function (p) { if (got === 0) bar(p * .9); }).then(function (u) { if (location.hash === "#robot") window.pinfortGame = u; }).catch(function (m) { stop("The game could not start: " + String(m).slice(0, 160)); });
+    createUnityInstance(canvas, { arguments: [], dataUrl: "Build/Web.data", frameworkUrl: "Build/Web.framework.js?v=6e18bd59af", codeUrl: "Build/Web.wasm", streamingAssetsUrl: "StreamingAssets", companyName: "PinFort", productName: "BallsVsPins", productVersion: "0.1.0", devicePixelRatio: ratio(), matchWebGLToCanvasSize: true, showBanner: function (m, t) { if (t === "error") stop("Something broke: " + String(m).slice(0, 160)); } }, function (p) { if (got === 0) bar(p * .9); }).then(function (u) { if (location.hash === "#robot") window.pinfortGame = u; }).catch(function (m) { stop("The game could not start: " + String(m).slice(0, 160)); });
   };
   document.body.appendChild(s);
 })();
