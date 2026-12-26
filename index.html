@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Balls Vs Pins">
+<meta name="theme-color" content="#1c1a4b">
+<title>Balls Vs. Pins</title>
+<link rel="manifest" href="app.webmanifest">
+<link rel="icon" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<style>
+html, body { margin: 0; height: 100%; background: #1c1a4b; overflow: hidden; overscroll-behavior: none; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; font-family: ui-rounded, "Arial Rounded MT Bold", system-ui, sans-serif; color: #fff; }
+#game { position: fixed; left: 0; top: 0; width: 100%; height: 100%; display: block; outline: none; touch-action: none; }
+#edge { position: fixed; visibility: hidden; padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+#wait { position: fixed; inset: 0; background: #1c1a4b; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 28px; transition: opacity .3s; z-index: 2; }
+#wait.gone { opacity: 0; pointer-events: none; }
+#lane { position: relative; width: min(74vw, 340px); height: 74px; border-bottom: 10px solid #e9bd80; }
+#ball { position: absolute; left: 0; bottom: 0; width: 46px; height: 46px; border-radius: 50%; background: radial-gradient(circle at 34% 28%, #ffb3a8 0 7%, #ff4d43 22%, #b01a24 88%); }
+#ball i { position: absolute; width: 7px; height: 7px; border-radius: 50%; background: #3a0a12; } #ball i:nth-child(1) { left: 24px; top: 9px; } #ball i:nth-child(2) { left: 34px; top: 13px; } #ball i:nth-child(3) { left: 26px; top: 19px; }
+#pin { position: absolute; right: -6px; bottom: 0; width: 28px; height: 70px; transform-origin: 90% 100%; }
+#says { font-weight: 800; font-size: 20px; text-align: center; padding: 0 24px; line-height: 1.35; }
+#turn { position: fixed; inset: 0; z-index: 3; background: #1c1a4b; display: none; align-items: center; justify-content: center; text-align: center; font-size: 26px; font-weight: 800; }
+@media (orientation: landscape) and (max-height: 520px) and (pointer: coarse) { #turn { display: flex; } }
+</style>
+</head>
+<body>
+<canvas id="game" tabindex="-1"></canvas>
+<div id="edge"></div>
+<div id="wait"><div id="lane"><div id="ball"><i></i><i></i><i></i></div>
+<svg id="pin" viewBox="0 0 28 70"><path d="M14 1c5 0 8 4 8 9 0 6-3 9-3 14 0 8 8 13 8 26 0 8-3 14-6 19H7C4 64 1 58 1 50 1 37 9 32 9 24c0-5-3-8-3-14 0-5 3-9 8-9z" fill="#fff"/><path d="M9.3 20h9.4M9 26h10" stroke="#d9203a" stroke-width="3"/><circle cx="10" cy="45" r="4.6" fill="#fff" stroke="#1d1a24"/><circle cx="18.500" cy="45" r="4.6" fill="#fff" stroke="#1d1a24"/><circle cx="9" cy="45" r="2"/><circle cx="17.500" cy="45" r="2"/><path d="M10 55q4-3 8 0" stroke="#1d1a24" stroke-width="2" fill="none"/></svg></div>
+<div id="says">Setting up the pins...</div></div>
+<div id="turn">Turn your phone upright.<br>The tower is tall.</div>
+<script>
+(function () {
+  var says = document.getElementById("says"), wait = document.getElementById("wait"), canvas = document.getElementById("game"), edge = document.getElementById("edge"), ball = document.getElementById("ball"), pin = document.getElementById("pin"), began = performance.now();
+  function stop(words) { says.textContent = words; wait.classList.remove("gone"); }
+  function bar(p) { ball.style.left = "calc(" + (p * 100) + "% - " + (p * 66) + "px)"; ball.style.transform = "rotate(" + p * 900 + "deg)"; }
+  // how sharp to draw: at most 2 dots per point, and never more than about 2.4 million dots
+  function ratio() { var d = window.devicePixelRatio || 1, most = Math.sqrt(2400000 / Math.max(1, innerWidth * innerHeight)); return Math.max(1, Math.min(d, 2, Math.max(1, most))); }
+  window.pinfortSafe = [0, 0, 0, 0];
+  function fit() { var s = getComputedStyle(edge), r = ratio(); window.pinfortSafe = [parseFloat(s.paddingTop) * r, parseFloat(s.paddingBottom) * r, parseFloat(s.paddingLeft) * r, parseFloat(s.paddingRight) * r]; }
+  fit(); addEventListener("resize", fit); addEventListener("orientationchange", function () { setTimeout(fit, 300); });
+  window.pinfortCopy = function (t) { function old() { var a = document.createElement("textarea"); a.value = t; a.style.position = "fixed"; a.style.opacity = "0"; document.body.appendChild(a); a.select(); try { document.execCommand("copy"); } catch (e) {} a.remove(); } window.pinfortReport = t; try { navigator.clipboard.writeText(t).catch(old); } catch (e) { old(); } };
+  window.pinfortReady = function () { if (window.pinfortStarted) return; window.pinfortStarted = Math.round(performance.now() - began); bar(1); pin.style.transition = "transform .25s"; pin.style.transform = "rotate(88deg)"; setTimeout(function () { wait.classList.add("gone"); }, 180); };
+  ["gesturestart", "contextmenu", "dblclick"].forEach(function (n) { document.addEventListener(n, function (e) { e.preventDefault(); }, { passive: false }); });
+  document.addEventListener("touchmove", function (e) { e.preventDefault(); }, { passive: false });
+  if (!document.createElement("canvas").getContext("webgl2")) { stop("This browser can't draw the game. Please update it, or try Safari or Chrome."); return; }
+  if (typeof DecompressionStream === "undefined") { stop("This browser is too old for the game. On iPhone it needs iOS 16.4 or newer."); return; }
+  // Unity 6000.7.1 stops at the first finger touch in browsers that can pause code half-way (Chrome 137 and newer). This game never needs that, so every browser uses the older way, like iPhones do.
+  try { delete WebAssembly.promising; delete WebAssembly.Suspending; } catch (e) {}
+  // the big files are packed; the browser unpacks them while they arrive
+  var real = window.fetch.bind(window), sizes = {}, got = 0, all = 0; var pack = {"Web.data": 9554241, "Web.wasm": 12733537}; Object.keys(pack).forEach(function (k) { all += pack[k]; });
+  window.fetch = function (what, how) {
+    var url = typeof what === "string" ? what : what.url, name = url.split("?")[0].split("/").pop(); if (!(name in pack)) return real(what, how);
+    return real(url.split("?")[0] + ".z?v=c5c0b6c030").then(function (r) { if (!r.ok) throw new Error("missing " + name); var count = new TransformStream({ transform: function (c, o) { got += c.byteLength; bar(Math.min(.97, got / all)); o.enqueue(c); } }); return new Response(r.body.pipeThrough(count).pipeThrough(new DecompressionStream("gzip")), { status: 200, headers: { "Content-Type": /wasm$/.test(name) ? "application/wasm" : "application/octet-stream" } }); });
+  };
+  var s = document.createElement("script"); s.src = "Build/Web.loader.js?v=c5c0b6c030"; s.onerror = function () { stop("The game could not be fetched. Check the connection and reload."); };
+  s.onload = function () {
+    createUnityInstance(canvas, { arguments: [], dataUrl: "Build/Web.data", frameworkUrl: "Build/Web.framework.js?v=c5c0b6c030", codeUrl: "Build/Web.wasm", streamingAssetsUrl: "StreamingAssets", companyName: "PinFort", productName: "BallsVsPins", productVersion: "0.1.0", devicePixelRatio: ratio(), matchWebGLToCanvasSize: true, showBanner: function (m, t) { if (t === "error") stop("Something broke: " + String(m).slice(0, 160)); } }, function (p) { if (got === 0) bar(p * .9); }).then(function (u) { if (location.hash === "#robot") window.pinfortGame = u; }).catch(function (m) { stop("The game could not start: " + String(m).slice(0, 160)); });
+  };
+  document.body.appendChild(s);
+})();
+</script>
+</body>
+</html>

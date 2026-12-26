@@ -1,0 +1,1 @@
+{ "name": "Balls Vs. Pins", "short_name": "Balls Vs Pins", "start_url": "./index.html", "scope": "./", "display": "fullscreen", "orientation": "portrait", "background_color": "#1c1a4b", "theme_color": "#1c1a4b", "icons": [{ "src": "icon.png", "sizes": "512x512", "type": "image/png" }] }
